@@ -12,16 +12,20 @@ export default function MotionEnhancements() {
 
   useEffect(() => {
     const progress = document.querySelector<HTMLElement>(".scroll-progress");
-    const header = document.querySelector<HTMLElement>(".site-header");
     const cue = document.querySelector<HTMLElement>(".hero-scroll-cue");
 
     const update = () => {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
       const amount = scrollable > 0 ? window.scrollY / scrollable : 0;
       if (progress) progress.style.transform = `scaleX(${amount})`;
-      header?.classList.toggle("is-scrolled", window.scrollY > 12);
+      if (window.scrollY > 12) {
+        document.documentElement.setAttribute("data-scrolled", "true");
+      } else {
+        document.documentElement.removeAttribute("data-scrolled");
+      }
       if (cue) {
-        cue.classList.toggle("is-hidden", amount > 0.85 || scrollable < 160);
+        cue.style.opacity = amount > 0.85 || scrollable < 160 ? "0" : "1";
+        cue.style.transform = amount > 0.85 || scrollable < 160 ? "translateY(10px)" : "translateY(0)";
       }
     };
 
@@ -42,8 +46,6 @@ export default function MotionEnhancements() {
     const cards = Array.from(document.querySelectorAll<HTMLElement>(TILT_SELECTOR));
 
     cards.forEach((card) => {
-      card.classList.add("tilt3d-card");
-
       const onMove = (e: PointerEvent) => {
         if (e.pointerType !== "mouse") return;
         const rect = card.getBoundingClientRect();
@@ -56,13 +58,11 @@ export default function MotionEnhancements() {
         card.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
         card.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
         card.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
-        card.classList.add("is-tilting");
       };
 
       const onLeave = () => {
         card.style.setProperty("--rx", "0deg");
         card.style.setProperty("--ry", "0deg");
-        card.classList.remove("is-tilting");
       };
 
       card.addEventListener("pointermove", onMove, { passive: true });
@@ -70,6 +70,10 @@ export default function MotionEnhancements() {
       cleanups.push(() => {
         card.removeEventListener("pointermove", onMove);
         card.removeEventListener("pointerleave", onLeave);
+        card.style.removeProperty("--rx");
+        card.style.removeProperty("--ry");
+        card.style.removeProperty("--gx");
+        card.style.removeProperty("--gy");
       });
     });
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./enhancements.css";
+import "./admin.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import MotionEnhancements from "../components/MotionEnhancements";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <MotionEnhancements />
         <Navbar />

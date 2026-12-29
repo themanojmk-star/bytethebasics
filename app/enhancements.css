@@ -325,10 +325,26 @@
   transform: translate(-50%, -50%) translateZ(-6px);
 }
 
+/* Scrolled header shadow without mutating React-managed header className */
+html[data-scrolled="true"] .site-header {
+  box-shadow: 0 10px 30px rgba(40, 19, 24, 0.1);
+}
+
 /* =========================================================
    3D Interactive Tilt Cards + Specular Glare Sheen
+   Pure CSS selectors prevent SSR/client hydration mismatches
    ========================================================= */
-.tilt3d-card {
+:is(
+  .course-card,
+  .future-card,
+  .career-role-card,
+  .approach-card,
+  .benefit-item,
+  .road-stage,
+  .trainer-panel,
+  .why-card,
+  .highlight-card
+) {
   position: relative;
   transform-style: preserve-3d;
   --rx: 0deg;
@@ -336,15 +352,34 @@
   --gx: 50%;
   --gy: 50%;
   transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.24s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.24s ease;
   will-change: transform;
 }
 
-.tilt3d-card.is-tilting {
+:is(
+  .course-card,
+  .future-card,
+  .career-role-card,
+  .approach-card,
+  .benefit-item,
+  .road-stage,
+  .trainer-panel,
+  .why-card,
+  .highlight-card
+):hover {
   transition: transform 0.08s linear, box-shadow 0.25s ease, border-color 0.24s ease;
 }
 
-.tilt3d-card::after {
+:is(
+  .course-card,
+  .future-card,
+  .career-role-card,
+  .approach-card,
+  .benefit-item,
+  .road-stage,
+  .why-card,
+  .highlight-card
+)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -361,21 +396,17 @@
   z-index: 3;
 }
 
-.tilt3d-card.is-tilting::after {
+:is(
+  .course-card,
+  .future-card,
+  .career-role-card,
+  .approach-card,
+  .benefit-item,
+  .road-stage,
+  .why-card,
+  .highlight-card
+):hover::after {
   opacity: 1;
-}
-
-/* Ensure trainer-panel preserves its golden bottom wave with pseudo */
-.trainer-panel.tilt3d-card::after {
-  opacity: 1;
-  background: linear-gradient(140deg, var(--yellow), var(--amber));
-  right: -36px;
-  bottom: -44px;
-  inset: auto;
-  width: 150px;
-  height: 92px;
-  border-radius: 50%;
-  transform: rotate(-18deg);
 }
 
 .trainer-panel::before {
@@ -495,8 +526,31 @@
   .main-nav { top: 74px; }
   .scene3d-banner { display: none; }
   .scene3d-hero { height: 270px; }
-  .tilt3d-card { transform: none; }
-  .tilt3d-card::after { display: none; }
+  :is(
+    .course-card,
+    .future-card,
+    .career-role-card,
+    .approach-card,
+    .benefit-item,
+    .road-stage,
+    .trainer-panel,
+    .why-card,
+    .highlight-card
+  ) {
+    transform: none;
+  }
+  :is(
+    .course-card,
+    .future-card,
+    .career-role-card,
+    .approach-card,
+    .benefit-item,
+    .road-stage,
+    .why-card,
+    .highlight-card
+  )::after {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -509,14 +563,153 @@
   .trainer-panel::before {
     animation: none !important;
   }
-  .tilt3d-card {
+  :is(
+    .course-card,
+    .future-card,
+    .career-role-card,
+    .approach-card,
+    .benefit-item,
+    .road-stage,
+    .trainer-panel,
+    .why-card,
+    .highlight-card
+  ) {
     transform: none !important;
   }
-  .tilt3d-card::after {
+  :is(
+    .course-card,
+    .future-card,
+    .career-role-card,
+    .approach-card,
+    .benefit-item,
+    .road-stage,
+    .why-card,
+    .highlight-card
+  )::after {
     display: none;
   }
   .reveal {
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* =========================================================
+   WhatsApp Enquiry Form States (Loading / Success / Error)
+   ========================================================= */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.whatsapp-button:disabled {
+  opacity: 0.78;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  animation: spinBtn 0.75s linear infinite;
+}
+
+@keyframes spinBtn {
+  to { transform: rotate(360deg); }
+}
+
+.enquiry-success-card {
+  justify-items: center;
+  text-align: center;
+  padding: 46px 34px;
+  gap: 14px;
+}
+
+.enquiry-success-badge {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--yellow), var(--amber));
+  color: var(--maroon-dark);
+  box-shadow: 0 12px 26px rgba(245, 158, 11, 0.32);
+}
+
+.enquiry-success-card h2 {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 29px;
+}
+
+.enquiry-success-text {
+  max-width: 470px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 15.5px;
+  line-height: 1.62;
+}
+
+.enquiry-success-text strong {
+  color: var(--ink);
+}
+
+.enquiry-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.enquiry-error-box {
+  background: var(--rose-soft);
+  border: 1px solid rgba(158, 23, 50, 0.25);
+  border-radius: var(--radius-input);
+  padding: 12px 15px;
+  display: grid;
+  gap: 8px;
+}
+
+.enquiry-error-box p {
+  margin: 0;
+  color: var(--maroon-dark);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.enquiry-error-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--maroon);
+  font-size: 13.5px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.direct-wa-hint {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.direct-wa-hint a {
+  color: var(--maroon);
+  font-weight: 700;
+}
+
+.direct-wa-hint a:hover {
+  text-decoration: underline;
 }
